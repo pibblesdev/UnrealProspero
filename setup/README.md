@@ -2,7 +2,7 @@
 
 This sets up everything you need to build Unreal games for a jailbroken PS5: the Unreal editor, PS5 support, and the tools to package a game. The last step is optional and tests it all by building [BlockPit](https://github.com/pibblesdev/BlockPit), a small finished game.
 
-It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is what worked on one laptop (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**), written down afterwards. Nobody has run the whole guide on a clean PC yet, so please [tell us](https://github.com/pibblesdev/BlockPit/issues) if something is off.
+It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is what worked on one PC (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**), written down afterwards. Nobody has run the whole guide on a clean PC yet, so please [tell us](https://github.com/pibblesdev/BlockPit/issues) if something is off.
 
 PS5 support is [UnrealProspero](https://github.com/boykopovar/UnrealProspero) and [AnyDevKit](https://github.com/boykopovar/AnyDevKit), both by boykopovar. This branch, `ps5-14.23`, is UnrealProspero plus six small fixes that firmware 14.23 and release builds needed. Four of them are open pull requests there. No Sony SDK, firmware or keys are involved.
 
@@ -10,7 +10,7 @@ PS5 support is [UnrealProspero](https://github.com/boykopovar/UnrealProspero) an
 
 - **Disk:** about 200 GB free on an SSD
 - **Memory:** 32 GB. With less, compile fewer files at a time.
-- **Time:** about 5 to 7 hours on a 2018 6-core laptop, nearly all of it waiting
+- **Time:** about 5 to 7 hours on a 6-core PC from 2018, nearly all of it waiting
 - **Unreal's source:** it's free, but you have to do this part yourself, because it means accepting Epic's licence:
   1. Make an account at [epicgames.com](https://www.epicgames.com) and one at [github.com](https://github.com).
   2. [Link them](https://www.unrealengine.com/en-US/ue-on-github), then accept the invitation GitHub mails you.
@@ -105,7 +105,7 @@ This is the long one, and there's no way around it. But you can avoid doing it t
 | Start with | Good if | Steps to compile here |
 |---|---|---|
 | **The author's demo game, BlockPit** | You want the shortest build, or the test in step 7. You never have to play it. | about 1,960 |
-| **An empty game** | You want to start your own | about 3,860 |
+| **An empty game** | You're feeling lucky, you're in no hurry to see something run on your PS5, and you already have a game in mind, you genius animal | about 3,860 |
 | **Your own game** | You already have a C++ project for Unreal 5.8 | depends on its plugins |
 
 BlockPit needs about half the steps because it switches off nearly all of Unreal's plugins. The commands below use it. For another game, change the name and path in them, and skip step 7.
@@ -140,7 +140,7 @@ cd C:\UE58\Engine\Build\BatchFiles
 
 `6` is the number of files compiled at a time. Six worked with 32 GB of memory; ten ran out.
 
-The laptop will be hot and busy. Keep it plugged in, and keep Windows from sleeping or restarting for updates.
+Your PC will be hot and busy for a while. Keep Windows from sleeping or restarting for updates.
 
 **Done when** both end with `Result: Succeeded`, and the editor opens:
 
