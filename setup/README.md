@@ -2,7 +2,7 @@
 
 This sets up everything you need to build Unreal games for a jailbroken PS5: the Unreal editor, PS5 support, and the tools to package a game. It ends with building [BlockPit](https://github.com/pibblesdev/BlockPit), a small finished game, so you know it all works. Then you copy BlockPit to start your own.
 
-It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is based on what worked on one PC (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**). A Reddit user has since got it working on firmware **13.60**.
+It's written so you can follow it yourself or hand it to an AI coding agent running in WSL. It is based on what worked on one PC (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**). A Reddit user has since got it working on firmware **13.60**.
 
 > **It works for someone else too.** A Reddit user gave an AI agent the link to this guide, and had their own first-person shooter demo running in under an hour on a very fast PC. They say it runs at a stable 60+ fps on the PS5. If you try it, please [tell us](https://github.com/pibblesdev/BlockPit/issues) how it goes.
 
@@ -19,15 +19,13 @@ PS5 support is [UnrealProspero](https://github.com/boykopovar/UnrealProspero) an
   3. Check that <https://github.com/EpicGames/UnrealEngine> opens. If it says 404, the link isn't done.
 - **For running games:** a PS5 with your usual jailbreak, kstuff and an app loader such as ShadowMountPlus, all supporting your firmware. You don't need it for the setup.
 
-## Let Claude Code do it
+## Let your agent do it
 
-Start `claude` in WSL and paste this:
+Any coding agent that can run commands should do. Start yours in WSL and paste this:
 
 > Read https://github.com/pibblesdev/UnrealProspero/blob/ps5-14.23/setup/README.md and set this up on my PC. Follow "Rules for the agent". First check my disk space, memory and access to Unreal's source, show me your plan, and ask me everything you need to know. Then work through the steps and tell me how each one went.
 
-Stay close for steps 1 to 4, about an hour: Windows asks for admin rights, GitHub wants you to sign in, and WSL asks for your password. The long waits come after that. Claude Code also asks before it runs commands. Pick a permission mode you're comfortable with, or it will sit waiting at the first question while you're asleep.
-
-It doesn't have to be Claude Code. The Reddit user above did it with an agent running an open model.
+Stay close for steps 1 to 4, about an hour: Windows asks for admin rights, GitHub wants you to sign in, and WSL asks for your password. The long waits come after that. Your agent may also ask before it runs commands. Pick a permission setting you're comfortable with, or it will sit waiting at the first question while you're asleep.
 
 ### Rules for the agent
 
