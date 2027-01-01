@@ -100,7 +100,17 @@ The list keeps a few Linux files on purpose. The PS5 support is made from them, 
 
 ### 3. The Unreal editor (3 to 6 hours)
 
-Get BlockPit first, even if you don't plan to do the last step. Its Windows part is compiled together with the editor. If you add it later, much of the editor has to be compiled again.
+Download BlockPit now, because the editor is built together with a project, and this guide uses BlockPit for that. You need it here even if you skip step 7. If you swap in another C++ project after step 6, Unreal will want to recompile a large part of the editor.
+
+```text
+★ Insight ─────────────────────────────────────
+An Unreal C++ game is compiled twice: once as a
+Windows piece the editor loads, and once as the
+real game for the PS5. The editor won't open or
+convert a C++ project without its Windows piece,
+even if you only ever play it on the PS5.
+───────────────────────────────────────────────
+```
 
 ```powershell
 git clone -c core.autocrlf=false https://github.com/pibblesdev/BlockPit.git C:\BlockPit
