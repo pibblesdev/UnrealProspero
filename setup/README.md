@@ -104,11 +104,11 @@ This is the long one, and there's no way around it. But you can avoid doing it t
 
 | Start with | Good if |
 |---|---|
-| **The author's demo game, BlockPit** | You want the shortest build, or the test in step 7. You never have to play it. |
+| **The author's demo game, BlockPit** | You want the least work, or the test in step 7. You never have to play it. |
 | **An empty game** | You already have a game in mind and would rather dive straight in than see a quick demo run first. Bold move, we like it. |
 | **Your own game** | You already have a C++ project for Unreal 5.8 |
 
-Nearly all the compiling is for the editor itself, so the size of your game hardly matters. What matters is how many of Unreal's plugins are switched on. BlockPit switches on only two, which comes to about 1,960 steps. The empty game keeps all of Unreal's default plugins, which makes it about 3,860.
+Nearly all the compiling is for the editor itself, so the size of your game hardly matters. What matters is how many of Unreal's plugins are switched on. BlockPit and the empty game below use only two, which comes to about 1,960 steps. With all of Unreal's default plugins it's about 3,860. You can switch on more later, but Unreal then has to compile those too.
 
 The commands below use BlockPit. For another game, change the name and path in them, and skip step 7.
 
@@ -125,6 +125,13 @@ Get-ChildItem -Recurse -File -Include *.cs,*.cpp,*.h,*.ini,*.uproject | ForEach-
   [IO.File]::WriteAllText($_.FullName, [IO.File]::ReadAllText($_.FullName).Replace('TP_Blank', $name)) }
 Get-ChildItem -Recurse | Sort-Object { $_.FullName.Length } -Descending | Where-Object Name -like '*TP_Blank*' |
   Rename-Item -NewName { $_.Name.Replace('TP_Blank', $name) }
+
+# Switch off Unreal's plugins, except two: controllers, and compressing pictures.
+$file = "C:\$name\$name.uproject"
+$game = Get-Content $file -Raw | ConvertFrom-Json
+$game | Add-Member DisableEnginePluginsByDefault $true
+$game.Plugins = @(@{ Name = 'EnhancedInput'; Enabled = $true }, @{ Name = 'TextureFormatOodle'; Enabled = $true })
+[IO.File]::WriteAllText($file, ($game | ConvertTo-Json -Depth 5))
 ```
 
 Its editor target is then `MyGameEditor`, and its project file `C:\MyGame\MyGame.uproject`.
