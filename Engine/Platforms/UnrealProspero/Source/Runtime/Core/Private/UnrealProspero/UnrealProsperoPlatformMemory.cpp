@@ -1,4 +1,5 @@
 #include "UnrealProspero/UnrealProsperoPlatformMemory.h"
+#include "UnrealProspero/Kernel/DirectAllocation.h"
 #include "UnrealProspero/Kernel/MemoryBudget.h"
 #include "UnrealProspero/Kernel/ProcessMemory.h"
 #include "UnrealProspero/Kernel/SystemConfiguration.h"

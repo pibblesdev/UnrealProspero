@@ -2,6 +2,7 @@
 #include "Misc/ScopeLock.h"
 #include "RHICommandList.h"
 #include <stdexcept>
+#pragma clang diagnostic ignored "-Wunreachable-code"
 
 namespace UnrealProspero::RHI
 {
