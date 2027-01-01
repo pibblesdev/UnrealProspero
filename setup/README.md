@@ -160,7 +160,7 @@ The last line copies them to the Windows side and adds them to git there. Withou
 
 ### 5. PS5 support in Unreal
 
-This goes in before you compile the editor. It changes the settings for nearly every part of the editor, so doing it later means compiling the editor twice.
+This goes in before you compile the editor. The installer builds a few editor parts with its own settings, and after that Unreal wants to compile nearly the whole editor again. So run it first, and you only wait once.
 
 ```powershell
 cd C:\UE58PS5
@@ -169,7 +169,7 @@ python -B -u UnrealProspero\tools\Install.py --engine C:\UE58 --source --sdk C:\
 
 **Done when** it ends with `Installed UnrealProspero for Unreal Engine 5.8.0`.
 
-**If it fails while building `UnrealProsperoHostEditor`:** we don't expect that, so please [tell us](https://github.com/pibblesdev/BlockPit/issues). PS5 support is already in place by then. Do step 6, run this step again, and go on with step 7.
+**If it fails while building `UnrealProsperoHostEditor`:** we don't expect that, so please [tell us](https://github.com/pibblesdev/BlockPit/issues). PS5 support is already in place by then, and step 6 builds the same parts. So go on with step 6, and don't run this step again after it: Unreal would probably want to compile most of the editor again.
 
 ### 6. The Unreal editor
 
@@ -260,7 +260,7 @@ Good to know:
 | The editor or shader helper crashes at once (`0xc0000130`), often after a build was cut off | A file is damaged and the build didn't notice. Move the `.dll` or `.exe` from the message out of `Engine\Binaries\Win64` and build that target again |
 | Converting the scene fails because the shader helper doesn't know the PS5 | Build `ShaderCompileWorker` again, as in step 6 |
 | `UnrealPak` is missing | Build it, as in step 6 |
-| `Installed extension file was modified` | You changed a file under `Engine\Platforms`. Change it in `C:\UE58PS5\UnrealProspero` instead and install again |
+| `Installed extension file was modified` | You changed a file under `Engine\Platforms`. Change it in `C:\UE58PS5\UnrealProspero` instead and install again. After that, Unreal probably wants to compile most of the editor again, the next time you build a game's Windows piece |
 | An error about missing iOS or Android files | Keep `-nocompile -nocompileuat` in the package command |
 | The game closes at once on the PS5 | Check the size of `eboot.bin`, and that kstuff supports your firmware |
 
