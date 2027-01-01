@@ -110,15 +110,7 @@ This is the long one, and there's no way around it. But you can avoid doing it t
 
 BlockPit needs about half the steps because it switches off nearly all of Unreal's plugins. The commands below use it. For another game, change the name and path in them, and skip step 7.
 
-```text
-★ Insight ─────────────────────────────────────
-An Unreal C++ game is compiled twice: once as a
-Windows piece the editor loads, and once as the
-real game for the PS5. The editor won't open or
-convert a C++ project without its Windows piece,
-even if you only ever play it on the PS5.
-───────────────────────────────────────────────
-```
+> **An Unreal C++ game is compiled twice:** once as a Windows piece the editor loads, and once as the real game for the PS5. The editor won't open or convert a C++ project without its Windows piece, even if you only ever play it on the PS5.
 
 <details>
 <summary>Make an empty game called MyGame</summary>
