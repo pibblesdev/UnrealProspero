@@ -2,9 +2,9 @@
 
 This sets up everything you need to build Unreal games for a jailbroken PS5: the Unreal editor, PS5 support, and the tools to package a game. It ends with building [BlockPit](https://github.com/pibblesdev/BlockPit), a small finished game, so you know it all works. Then you copy BlockPit to start your own.
 
-It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is based on what worked on one PC (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**).
+It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is based on what worked on one PC (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**). A Reddit user has since got it working on firmware **13.60**.
 
-> **Nobody has run this from start to finish yet.** We built the editor first and added PS5 support afterwards. That works, but then Unreal wanted to compile 3,866 of the editor's 3,914 parts again. This guide adds PS5 support first, which avoids that. Our logs say that's fine: the installer compiled every part of Unreal it needs by itself. About 200 of those parts are compiled again with the editor, in either order, because the installer uses different settings. If you try it on a clean PC, please [tell us](https://github.com/pibblesdev/BlockPit/issues) how it goes.
+> **It works for someone else too.** A Reddit user reported no issues, and had a demo game running in under an hour on a very fast PC. Our own build went in a different order: we built the editor first and added PS5 support afterwards. That works, but then Unreal wanted to compile 3,866 of the editor's 3,914 parts again. This guide adds PS5 support first, which avoids that. Our logs say that's fine: the installer compiled every part of Unreal it needs by itself. About 200 of those parts are compiled again with the editor, in either order, because the installer uses different settings. If you try it, please [tell us](https://github.com/pibblesdev/BlockPit/issues) how it goes, how long it took and what PC you have.
 
 PS5 support is [UnrealProspero](https://github.com/boykopovar/UnrealProspero) and [AnyDevKit](https://github.com/boykopovar/AnyDevKit), both by boykopovar. This branch, `ps5-14.23`, is UnrealProspero plus six small fixes that firmware 14.23 and release builds needed. Four of them are open pull requests there. No Sony SDK, firmware or keys are involved.
 
@@ -12,7 +12,7 @@ PS5 support is [UnrealProspero](https://github.com/boykopovar/UnrealProspero) an
 
 - **Disk:** about 200 GB free on an SSD
 - **Memory:** we had 32 GB. Less should work if you compile fewer files at a time, but it takes longer and we haven't tried it. With 16 GB, start with two or three: change `--jobs 6` in step 5 and `-MaxParallelActions=6` in the build commands after it. If your page file has a fixed, small size, let Windows manage it.
-- **Time:** roughly 4 to 5 hours on a 6-core PC from 2018, nearly all of it waiting. That's an estimate from how fast our builds ran.
+- **Time:** roughly 4 to 5 hours on a 6-core PC from 2018, nearly all of it waiting. That's an estimate from how fast our builds ran. A much faster PC can do it in under an hour, see [how long it took](#how-long-it-took).
 - **Unreal's source:** it's free, but you have to do this part yourself, because it means accepting Epic's licence:
   1. Make an account at [epicgames.com](https://www.epicgames.com) and one at [github.com](https://github.com).
   2. [Link them](https://www.unrealengine.com/en-US/ue-on-github), then accept the invitation GitHub mails you.
@@ -266,8 +266,13 @@ Good to know:
 
 **Already built the editor before adding PS5 support?** That works too, and it's how we did it. Just expect Unreal to compile the editor once more, the next time you build a game's Windows piece. With BlockPit's short plugin list that's about 1,960 parts.
 
-## How long it took here
+## How long it took
 
-Intel i7-8850H (6 cores, 2018), 32 GB, 6 files at a time. The times we measured are in [BlockPit's README](https://github.com/pibblesdev/BlockPit#how-long-it-takes). They're from our order, and from an editor with all of Unreal's default plugins.
+| PC | Memory | PS5 firmware | Time |
+|---|---|---|---|
+| Intel i7-8850H (6 cores, 2018) | 32 GB | 14.23 | 4 to 5 hours (estimate for this order) |
+| Intel i9-14900K (24 cores, 2023), RTX 5090 | 128 GB | 13.60 | under 1 hour, reported by a Reddit user |
+
+The first row is our PC, with 6 files at a time. The times we measured are in [BlockPit's README](https://github.com/pibblesdev/BlockPit#how-long-it-takes). They're from our order, and from an editor with all of Unreal's default plugins.
 
 Not affiliated with Sony Interactive Entertainment or Epic Games.
