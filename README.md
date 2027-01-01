@@ -1,5 +1,7 @@
 # UnrealProspero
 
+> **This is a fork.** The branch `ps5-14.23` adds six small fixes, tested on firmware 14.23, and a [guide to setting everything up from zero](setup/README.md) on Windows with WSL. The project itself is [boykopovar/UnrealProspero](https://github.com/boykopovar/UnrealProspero).
+
 Unreal Engine 5.8.0 platform extension for PS5 via [AnyDevKit](https://github.com/boykopovar/AnyDevKit).
 
 Adds PS5 as a build target without modifying Unreal Engine source. A custom RHI translates rendering commands to AGC. [AnyDevKit](https://github.com/boykopovar/AnyDevKit) provides the toolchain, runtime and packaging. HLSL shaders are compiled offline to SPIR-V, translated to native PS5 GPU code by [opengnm-psbc](https://github.com/boykopovar/opengnm-psbc), and packaged for AGC by AnyDevKit. Applications run directly on PS5 using its system libraries.
