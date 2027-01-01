@@ -4,7 +4,7 @@ This sets up everything you need to build Unreal games for a jailbroken PS5: the
 
 It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is based on what worked on one PC (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**). A Reddit user has since got it working on firmware **13.60**.
 
-> **It works for someone else too.** A Reddit user reported no issues, and had a demo game running in under an hour on a very fast PC. They gave an AI agent the link to this guide and let it do the work. The demo is their own first-person shooter, with a level from Epic's Fab store, and they say it runs at a stable 60+ fps on the PS5. Our own build went in a different order: we built the editor first and added PS5 support afterwards. That works, but then Unreal wanted to compile 3,866 of the editor's 3,914 parts again. This guide adds PS5 support first, which avoids that. Our logs say that's fine: the installer compiled every part of Unreal it needs by itself. About 200 of those parts are compiled again with the editor, in either order, because the installer uses different settings. If you try it, please [tell us](https://github.com/pibblesdev/BlockPit/issues) how it goes, how long it took and what PC you have.
+> **It works for someone else too.** A Reddit user gave an AI agent the link to this guide, and had their own first-person shooter demo running in under an hour on a very fast PC. They say it runs at a stable 60+ fps on the PS5. If you try it, please [tell us](https://github.com/pibblesdev/BlockPit/issues) how it goes.
 
 PS5 support is [UnrealProspero](https://github.com/boykopovar/UnrealProspero) and [AnyDevKit](https://github.com/boykopovar/AnyDevKit), both by boykopovar. This branch, `ps5-14.23`, is UnrealProspero plus six small fixes that firmware 14.23 and release builds needed. Four of them are open pull requests there. No Sony SDK, firmware or keys are involved.
 
@@ -267,7 +267,7 @@ Good to know:
 | An error about missing iOS or Android files | Keep `-nocompile -nocompileuat` in the package command |
 | The game closes at once on the PS5 | Check the size of `eboot.bin`, and that kstuff supports your firmware |
 
-**Already built the editor before adding PS5 support?** That works too, and it's how we did it. Just expect Unreal to compile the editor once more, the next time you build a game's Windows piece. With BlockPit's short plugin list that's about 1,960 parts.
+**Already built the editor before adding PS5 support?** That works too, and it's how we did it. Just expect Unreal to compile the editor once more, the next time you build a game's Windows piece. For us it wanted 3,866 of 3,914 parts again. With BlockPit's short plugin list that's about 1,960 parts.
 
 ## How long it took
 
