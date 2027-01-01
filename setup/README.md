@@ -43,7 +43,7 @@ The folders below are used throughout. Keep them: short paths avoid trouble with
 |---|---|
 | `C:\UE58` | Unreal's source and the built editor |
 | `C:\UE58PS5` | PS5 toolkit, and this repo |
-| `C:\BlockPit` | the test game |
+| `C:\BlockPit` | the demo game, if you use it |
 | `/opt/ue-ps5` in WSL | where the PS5 libraries are built |
 
 Commands are for PowerShell unless they say WSL. Open a new PowerShell after step 1 so it finds the new tools, and start each one with:
@@ -98,9 +98,17 @@ The list keeps a few Linux files on purpose. The PS5 support is made from them, 
 - `Engine\Source\Runtime\OodleDataCompression\Sdks\2.9.16\lib\Linux\liboo2corelinux64.a`
 - `Engine\Plugins\Compression\OodleNetwork\Sdks\2.9.16\lib\Linux\liboo2netlinux64.a`
 
-### 3. The Unreal editor (3 to 6 hours)
+### 3. The Unreal editor (a few hours)
 
-Download BlockPit now, because the editor is built together with a project, and this guide uses BlockPit for that. You need it here even if you skip step 7. If you swap in another C++ project after step 6, Unreal will want to recompile a large part of the editor.
+This is the long one, and there's no way around it. But you can avoid doing it twice. The editor is compiled together with a game project, and after step 6 a *new* C++ project means compiling nearly all of it again. So give it a project now. Pick the one that annoys you least:
+
+| Start with | Good if | Steps to compile here |
+|---|---|---|
+| **The author's demo game, BlockPit** | You want the shortest build, or the test in step 7. You never have to play it. | about 1,960 |
+| **An empty game** | You want to start your own | about 3,860 |
+| **Your own game** | You already have a C++ project for Unreal 5.8 | depends on its plugins |
+
+BlockPit needs about half the steps because it switches off nearly all of Unreal's plugins. The commands below use it. For another game, change the name and path in them, and skip step 7.
 
 ```text
 ★ Insight ─────────────────────────────────────
@@ -111,6 +119,25 @@ convert a C++ project without its Windows piece,
 even if you only ever play it on the PS5.
 ───────────────────────────────────────────────
 ```
+
+<details>
+<summary>Make an empty game called MyGame</summary>
+
+```powershell
+$name = 'MyGame'
+Copy-Item C:\UE58\Templates\TP_Blank C:\$name -Recurse
+cd C:\$name
+Get-ChildItem -Recurse -File -Include *.cs,*.cpp,*.h,*.ini,*.uproject | ForEach-Object {
+  [IO.File]::WriteAllText($_.FullName, [IO.File]::ReadAllText($_.FullName).Replace('TP_Blank', $name)) }
+Get-ChildItem -Recurse | Sort-Object { $_.FullName.Length } -Descending | Where-Object Name -like '*TP_Blank*' |
+  Rename-Item -NewName { $_.Name.Replace('TP_Blank', $name) }
+```
+
+Its editor target is then `MyGameEditor`, and its project file `C:\MyGame\MyGame.uproject`.
+
+</details>
+
+**The small print:** compiling your game for the PS5 never needs the editor again. But once you want new C++ code to run *inside the Windows editor*, for example new classes to place in a level, the long build comes back once, whichever you picked.
 
 ```powershell
 git clone -c core.autocrlf=false https://github.com/pibblesdev/BlockPit.git C:\BlockPit
@@ -192,11 +219,13 @@ cd C:\UE58\Engine\Build\BatchFiles
 
 **Done when** the installer ends with `Installed UnrealProspero for Unreal Engine 5.8.0`, both builds say `Result: Succeeded`, and there is a `ShaderCompileWorker-*Prospero*.dll` in `C:\UE58\Engine\Binaries\Win64`.
 
-**Untested tip:** doing steps 4 to 6 before step 3 might save you from compiling parts of the editor twice. We did it in the order above, so that's the one we know works.
+**Untested tip:** doing steps 4 to 6 before step 3 might save you from ever compiling the editor twice. We did it in the order above, so that's the one we know works.
 
 **That's the whole environment.** The PS5 version of the engine itself is compiled together with your first game.
 
 ### 7. Optional: test it by building BlockPit (30 to 50 minutes)
+
+For this you need BlockPit from step 3.
 
 ```powershell
 cd C:\UE58\Engine\Build\BatchFiles
@@ -218,7 +247,7 @@ The first line compiles the engine and the game, the second converts the scene a
 - If the packager says `ambiguous PS5 import: NAME`, add `"NAME,libkernel,libkernel"` to that list. If that's wrong, it says so. Then try `libScePosixForWebKit` in both places.
 - Choose your own title ID, and change it in `param.json` and the folder name.
 - Give the game its real icon before you install it the first time. The PS5's app switcher keeps showing the first one it saw.
-- Your project's C++ code needs its own editor build, like in step 3. After step 6 that recompiles a large part of the editor, once (about 1,960 of 3,900 steps here).
+- A new C++ project needs its own editor build, like in step 3. After step 6 that compiles nearly the whole editor again, once.
 - Build with `Development` instead of `Shipping` to get Unreal's log in the PS5's system log.
 - Keep the graphics simple at first: BlockPit runs without Lumen, Nanite, virtual shadow maps and ray tracing, and with shader model 5. We haven't tested those on the PS5.
 
