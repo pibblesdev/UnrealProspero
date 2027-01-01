@@ -4,7 +4,7 @@ This sets up everything you need to build Unreal games for a jailbroken PS5: the
 
 It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is based on what worked on one PC (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**).
 
-> **Nobody has run this from start to finish yet.** We built the editor first and added PS5 support afterwards. That works, but then Unreal wanted to compile 3,866 of the editor's 3,914 parts again. This guide adds PS5 support first, so you compile the editor once. Our logs say that's fine: the installer compiled every part of Unreal it needs by itself. If you try it on a clean PC, please [tell us](https://github.com/pibblesdev/BlockPit/issues) how it goes.
+> **Nobody has run this from start to finish yet.** We built the editor first and added PS5 support afterwards. That works, but then Unreal wanted to compile 3,866 of the editor's 3,914 parts again. This guide adds PS5 support first, which avoids that. Our logs say that's fine: the installer compiled every part of Unreal it needs by itself. About 200 of those parts are compiled again with the editor, in either order, because the installer uses different settings. If you try it on a clean PC, please [tell us](https://github.com/pibblesdev/BlockPit/issues) how it goes.
 
 PS5 support is [UnrealProspero](https://github.com/boykopovar/UnrealProspero) and [AnyDevKit](https://github.com/boykopovar/AnyDevKit), both by boykopovar. This branch, `ps5-14.23`, is UnrealProspero plus six small fixes that firmware 14.23 and release builds needed. Four of them are open pull requests there. No Sony SDK, firmware or keys are involved.
 
@@ -199,7 +199,7 @@ The first start took 12 minutes here, because Unreal prepares its shaders. Close
 
 ### 7. BlockPit for the PS5
 
-Everything is installed now. This proves that it works, and compiles the PS5 version of the engine, which your own game needs too.
+Everything is installed now. This proves that it works. It also compiles the PS5 version of the engine, which every game does for itself.
 
 ```powershell
 cd C:\UE58\Engine\Build\BatchFiles
@@ -228,7 +228,7 @@ git clone -c core.autocrlf=false https://github.com/pibblesdev/BlockPit.git C:\$
 cd C:\$name
 Remove-Item .git -Recurse -Force
 Get-ChildItem -Recurse -File -Include *.cs,*.cpp,*.h,*.ini,*.uproject,*.json | ForEach-Object {
-  [IO.File]::WriteAllText($_.FullName, [IO.File]::ReadAllText($_.FullName).Replace('BlockPit', $name).Replace('PPSA99590', $id)) }
+  [IO.File]::WriteAllText($_.FullName, [IO.File]::ReadAllText($_.FullName).Replace('BlockPit', $name).Replace('PPSA99590', $id).Replace('99590', $id.Substring(4))) }
 Get-ChildItem -Recurse | Sort-Object { $_.FullName.Length } -Descending | Where-Object Name -like '*BlockPit*' |
   Rename-Item -NewName { $_.Name.Replace('BlockPit', $name) }
 ```
@@ -240,7 +240,7 @@ cd C:\UE58\Engine\Build\BatchFiles
 .\Build.bat "${name}Editor" Win64 Development "-Project=C:\$name\$name.uproject" -NoUBA -MaxParallelActions=6
 ```
 
-For the PS5, use step 7's commands with your game's name instead of `BlockPit`, and your ID as the folder name.
+For the PS5, use step 7's commands with your game's name instead of `BlockPit`, and your ID as the folder name. The first time, that compiles the PS5 engine again for your game, which took about 17 minutes here. After that only what you changed is compiled.
 
 Good to know:
 
