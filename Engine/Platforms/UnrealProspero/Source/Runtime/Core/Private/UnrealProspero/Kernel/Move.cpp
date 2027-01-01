@@ -2,7 +2,7 @@
 #include "UnrealProspero/Kernel/Path.h"
 #include "UnrealProspero/Kernel/PosixResult.h"
 #include "UnrealProspero/Kernel/Result.h"
-#include "prx/libkernel_sys/include/Api.hpp"
+#include "prx/libkernel/include/Api.hpp"
 #include "prx/libkernel/File/include/File.hpp"
 
 namespace UnrealProspero::Kernel
@@ -11,10 +11,8 @@ namespace UnrealProspero::Kernel
     {
         const Path sourcePath(source);
         const Path destinationPath(destination);
-        const int result = linkat_nid_postfix(-100, sourcePath.CStr(), -100, destinationPath.CStr(), 0);
-        if (result == -1 && errno == EEXIST) return false;
-        CheckPosixResult(result, "linkat");
-        CheckResult(sceKernelUnlink(sourcePath.CStr()), "unlink after linkat; destination retained on failure");
+        if (sceKernelCheckReachability(destinationPath.CStr()) == 0) return false;
+        CheckResult(sceKernelRename(sourcePath.CStr(), destinationPath.CStr()), "sceKernelRename");
         return true;
     }
 }
