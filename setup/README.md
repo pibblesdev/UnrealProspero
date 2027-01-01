@@ -102,13 +102,15 @@ The list keeps a few Linux files on purpose. The PS5 support is made from them, 
 
 This is the long one, and there's no way around it. But you can avoid doing it twice. The editor is compiled together with a game project, and after step 6 a *new* C++ project means compiling nearly all of it again. So give it a project now. Pick the one that annoys you least:
 
-| Start with | Good if | Steps to compile here |
-|---|---|---|
-| **The author's demo game, BlockPit** | You want the shortest build, or the test in step 7. You never have to play it. | about 1,960 |
-| **An empty game** | You already have a game in mind and would rather dive straight in than see a quick demo run first. Bold move, we like it. | about 3,860 |
-| **Your own game** | You already have a C++ project for Unreal 5.8 | depends on its plugins |
+| Start with | Good if |
+|---|---|
+| **The author's demo game, BlockPit** | You want the shortest build, or the test in step 7. You never have to play it. |
+| **An empty game** | You already have a game in mind and would rather dive straight in than see a quick demo run first. Bold move, we like it. |
+| **Your own game** | You already have a C++ project for Unreal 5.8 |
 
-BlockPit needs about half the steps because it switches off nearly all of Unreal's plugins. The commands below use it. For another game, change the name and path in them, and skip step 7.
+Nearly all the compiling is for the editor itself, so the size of your game hardly matters. What matters is how many of Unreal's plugins are switched on. BlockPit switches on only two, which comes to about 1,960 steps. The empty game keeps all of Unreal's default plugins, which makes it about 3,860.
+
+The commands below use BlockPit. For another game, change the name and path in them, and skip step 7.
 
 > **An Unreal C++ game is compiled twice:** once as a Windows piece the editor loads, and once as the real game for the PS5. The editor won't open or convert a C++ project without its Windows piece, even if you only ever play it on the PS5.
 
