@@ -4,7 +4,7 @@ This sets up everything you need to build Unreal games for a jailbroken PS5: the
 
 It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is based on what worked on one PC (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**). A Reddit user has since got it working on firmware **13.60**.
 
-> **It works for someone else too.** A Reddit user reported no issues, and had a demo game running in under an hour on a very fast PC. It's their own first-person shooter demo, and they say it runs at a stable 60+ fps on the PS5. Our own build went in a different order: we built the editor first and added PS5 support afterwards. That works, but then Unreal wanted to compile 3,866 of the editor's 3,914 parts again. This guide adds PS5 support first, which avoids that. Our logs say that's fine: the installer compiled every part of Unreal it needs by itself. About 200 of those parts are compiled again with the editor, in either order, because the installer uses different settings. If you try it, please [tell us](https://github.com/pibblesdev/BlockPit/issues) how it goes, how long it took and what PC you have.
+> **It works for someone else too.** A Reddit user reported no issues, and had a demo game running in under an hour on a very fast PC. They gave an AI agent the link to this guide and let it do the work. The demo is their own first-person shooter, with a level from Epic's Fab store, and they say it runs at a stable 60+ fps on the PS5. Our own build went in a different order: we built the editor first and added PS5 support afterwards. That works, but then Unreal wanted to compile 3,866 of the editor's 3,914 parts again. This guide adds PS5 support first, which avoids that. Our logs say that's fine: the installer compiled every part of Unreal it needs by itself. About 200 of those parts are compiled again with the editor, in either order, because the installer uses different settings. If you try it, please [tell us](https://github.com/pibblesdev/BlockPit/issues) how it goes, how long it took and what PC you have.
 
 PS5 support is [UnrealProspero](https://github.com/boykopovar/UnrealProspero) and [AnyDevKit](https://github.com/boykopovar/AnyDevKit), both by boykopovar. This branch, `ps5-14.23`, is UnrealProspero plus six small fixes that firmware 14.23 and release builds needed. Four of them are open pull requests there. No Sony SDK, firmware or keys are involved.
 
@@ -26,6 +26,8 @@ Start `claude` in WSL and paste this:
 > Read https://github.com/pibblesdev/UnrealProspero/blob/ps5-14.23/setup/README.md and set this up on my PC. Follow "Rules for the agent". First check my disk space, memory and access to Unreal's source, show me your plan, and ask me everything you need to know. Then work through the steps and tell me how each one went.
 
 Stay close for steps 1 to 4, about an hour: Windows asks for admin rights, GitHub wants you to sign in, and WSL asks for your password. The long waits come after that. Claude Code also asks before it runs commands. Pick a permission mode you're comfortable with, or it will sit waiting at the first question while you're asleep.
+
+It doesn't have to be Claude Code. The Reddit user above did it with an agent running an open model.
 
 ### Rules for the agent
 
@@ -271,7 +273,7 @@ Good to know:
 | PC | Memory | PS5 firmware | Time |
 |---|---|---|---|
 | Intel i7-8850H (6 cores, 2018) | 32 GB | 14.23 | 4 to 5 hours (estimate for this order) |
-| Intel i9-14900K (24 cores, 2023), RTX 5090 | 128 GB | 13.60 | under 1 hour, reported by a Reddit user |
+| Intel i9-14900K (24 cores, 2023), RTX 5090 | 128 GB | 13.60 | under 1 hour, reported by a Reddit user who didn't change the number of files at a time |
 
 The first row is our PC, with 6 files at a time. The times we measured are in [BlockPit's README](https://github.com/pibblesdev/BlockPit#how-long-it-takes). They're from our order, and from an editor with all of Unreal's default plugins.
 
