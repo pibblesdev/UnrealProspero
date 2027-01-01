@@ -27,7 +27,7 @@ Stay close for the first half hour: Windows asks for admin rights, and GitHub wa
 
 ### Rules for the agent
 
-- Step 3 has two paths, A and B. Ask which one before you start, and follow only that one.
+- Step 3 has two paths, A and B. Before you start, ask which one. For path A, also ask for the game's name, and whether to add BlockPit for the test in step 7.
 - Do the steps in order. Don't start one until the "Done when" of the one before is true. Exit code 0 is not enough.
 - Run Windows programs with `powershell.exe` from a folder under `/mnt/c`. Put long commands in `.ps1` files and send their output to log files.
 - Run anything over a few minutes in the background and read its log now and then. The builds continue where they stopped, so run the same command again after an interruption.
@@ -105,18 +105,24 @@ This is the long one. The editor is compiled together with a game project, so yo
 
 | Path | Good if | Steps to compile here |
 |---|---|---|
-| **A. An empty game** | You already have a game in mind and would rather dive straight in than see a quick demo run first. Bold move, we like it. | about 3,860 |
+| **A. Start your own game**, from an empty project | You already have a game in mind and would rather dive straight in than see a quick demo run first. Bold move, we like it. | about 3,860 |
 | **B. Clone BlockPit**, the demo game | You want the shorter build, or the test in step 7. (You don't *need* to play it! ;) | about 1,960 |
 
-**Why is the empty one bigger?** Nearly all the compiling is for the editor, not the game. The empty game keeps all of Unreal's default plugins switched on, and BlockPit only two.
+**Why is the empty one bigger?** Nearly all the compiling is for the editor, not the game. The empty project keeps all of Unreal's default plugins switched on, and BlockPit only two.
 
 **Which one is proven?** A is how our editor was built: an empty project with the default plugins. B has the finished BlockPit in it. Its own code compiles for the editor, but nobody has done the whole build that way yet.
 
-> **An Unreal C++ game is compiled twice:** once as a Windows piece the editor loads, and once as the real game for the PS5. The editor won't open or convert a C++ project without its Windows piece, even if you only ever play it on the PS5.
+**What gets built?** Three things, and it helps to keep them apart:
 
-#### Path A: an empty game
+| | What it is | Runs on | Built in |
+|---|---|---|---|
+| 1. **The Unreal editor** | The program itself. Huge: nearly all of the steps above. | Windows | Step 3 |
+| 2. **Your game's Windows piece** | A small part the editor loads, so it can open your game and convert it for the PS5. Every C++ game needs its own. | Windows | Step 3, together with the editor |
+| 3. **Your game for the PS5** | The real game, with the engine inside it | PS5 | Step 7, for BlockPit |
 
-Make `C:\MyGame` from Unreal's blank template:
+#### Path A: start your own game
+
+This makes an empty project called `MyGame` from Unreal's blank template. That's a placeholder: change the name in the first line to your own, and everywhere else you see `MyGame`. Use only letters and numbers, and start with a letter. Renaming it later is a chore.
 
 ```powershell
 $name = 'MyGame'
@@ -136,7 +142,9 @@ cd C:\UE58\Engine\Build\BatchFiles
 .\Build.bat MyGameEditor Win64 Development -Project=C:\MyGame\MyGame.uproject -NoUBA -MaxParallelActions=6
 ```
 
-Now skip path B and go on at "Both paths".
+**Want the BlockPit test in step 7 too?** Then do path B's commands now as well. The editor is already built, so this should only add BlockPit's own Windows piece and take minutes. After step 6 it's about 1,960 steps, because installing PS5 support makes Unreal want to compile the editor again.
+
+Otherwise, skip path B and go on at "Both paths".
 
 #### Path B: clone BlockPit
 
@@ -229,7 +237,7 @@ cd C:\UE58\Engine\Build\BatchFiles
 
 ### 7. Optional: test it by building BlockPit (30 to 50 minutes)
 
-This is for path B. If you took path A, first do path B's commands from step 3. That's another long editor build, about 1,960 steps.
+You need BlockPit from path B in step 3. If you don't have it yet, do those commands first. This late, that's a long build.
 
 ```powershell
 cd C:\UE58\Engine\Build\BatchFiles
