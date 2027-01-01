@@ -11,7 +11,7 @@ PS5 support is [UnrealProspero](https://github.com/boykopovar/UnrealProspero) an
 ## What you need
 
 - **Disk:** about 200 GB free on an SSD
-- **Memory:** 32 GB. With less, compile fewer files at a time. If your page file has a fixed, small size, let Windows manage it.
+- **Memory:** we had 32 GB. Less should work if you compile fewer files at a time, but it takes longer and we haven't tried it. With 16 GB, start with two or three: change `--jobs 6` in step 5 and `-MaxParallelActions=6` in the build commands after it. If your page file has a fixed, small size, let Windows manage it.
 - **Time:** roughly 4 to 5 hours on a 6-core PC from 2018, nearly all of it waiting. That's an estimate from how fast our builds ran.
 - **Unreal's source:** it's free, but you have to do this part yourself, because it means accepting Epic's licence:
   1. Make an account at [epicgames.com](https://www.epicgames.com) and one at [github.com](https://github.com).
@@ -185,7 +185,7 @@ cd C:\UE58\Engine\Build\BatchFiles
 
 The first two are small helpers, together about 15 minutes: one prepares shaders, the other packs a game's files. The third is the editor, and Unreal counts its progress like `[12/1957]`. BlockPit keeps that number low by switching off nearly all of Unreal's plugins. With all the default ones it's about 3,900.
 
-`6` is the number of files compiled at a time. Six worked with 32 GB of memory; ten ran out.
+`6` is the number of files compiled at a time. Six worked with 32 GB of memory; ten ran out. With 16 GB, start with two or three.
 
 Your PC will be hot and busy for a while. Keep Windows from sleeping or restarting for updates.
 
