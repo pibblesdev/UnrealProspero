@@ -105,7 +105,7 @@ This is the long one, and there's no way around it. But you can avoid doing it t
 | Start with | Good if | Steps to compile here |
 |---|---|---|
 | **The author's demo game, BlockPit** | You want the shortest build, or the test in step 7. You never have to play it. | about 1,960 |
-| **An empty game** | You're feeling lucky, you're in no hurry to see something run on your PS5, and you already have a game in mind, you genius animal | about 3,860 |
+| **An empty game** | You already have a game in mind and would rather dive straight in than see a quick demo run first. Bold move, we like it. | about 3,860 |
 | **Your own game** | You already have a C++ project for Unreal 5.8 | depends on its plugins |
 
 BlockPit needs about half the steps because it switches off nearly all of Unreal's plugins. The commands below use it. For another game, change the name and path in them, and skip step 7.
