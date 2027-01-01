@@ -1,16 +1,18 @@
 # Unreal Engine 5.8 for a jailbroken PS5, from zero, on Windows with WSL
 
-This sets up everything you need to build Unreal games for a jailbroken PS5: the Unreal editor, PS5 support, and the tools to package a game. The last step is optional and tests it all by building [BlockPit](https://github.com/pibblesdev/BlockPit), a small finished game.
+This sets up everything you need to build Unreal games for a jailbroken PS5: the Unreal editor, PS5 support, and the tools to package a game. It ends with building [BlockPit](https://github.com/pibblesdev/BlockPit), a small finished game, so you know it all works. Then you copy BlockPit to start your own.
 
-It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is what worked on one PC (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**), written down afterwards. Nobody has run the whole guide on a clean PC yet, so please [tell us](https://github.com/pibblesdev/BlockPit/issues) if something is off.
+It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is based on what worked on one PC (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**).
+
+> **Nobody has run this from start to finish yet.** We built the editor first and added PS5 support afterwards. That works, but then Unreal wanted to compile 3,866 of the editor's 3,914 parts again. This guide adds PS5 support first, so you compile the editor once. Our logs say that's fine: the installer compiled every part of Unreal it needs by itself. If you try it on a clean PC, please [tell us](https://github.com/pibblesdev/BlockPit/issues) how it goes.
 
 PS5 support is [UnrealProspero](https://github.com/boykopovar/UnrealProspero) and [AnyDevKit](https://github.com/boykopovar/AnyDevKit), both by boykopovar. This branch, `ps5-14.23`, is UnrealProspero plus six small fixes that firmware 14.23 and release builds needed. Four of them are open pull requests there. No Sony SDK, firmware or keys are involved.
 
 ## What you need
 
 - **Disk:** about 200 GB free on an SSD
-- **Memory:** 32 GB. With less, compile fewer files at a time.
-- **Time:** about 5 to 7 hours on a 6-core PC from 2018, nearly all of it waiting
+- **Memory:** 32 GB. With less, compile fewer files at a time. If your page file has a fixed, small size, let Windows manage it.
+- **Time:** roughly 4 to 5 hours on a 6-core PC from 2018, nearly all of it waiting. That's an estimate from how fast our builds ran.
 - **Unreal's source:** it's free, but you have to do this part yourself, because it means accepting Epic's licence:
   1. Make an account at [epicgames.com](https://www.epicgames.com) and one at [github.com](https://github.com).
   2. [Link them](https://www.unrealengine.com/en-US/ue-on-github), then accept the invitation GitHub mails you.
@@ -23,20 +25,29 @@ Start `claude` in WSL and paste this:
 
 > Read https://github.com/pibblesdev/UnrealProspero/blob/ps5-14.23/setup/README.md and set this up on my PC. Follow "Rules for the agent". First check my disk space, memory and access to Unreal's source, show me your plan, and ask me everything you need to know. Then work through the steps and tell me how each one went.
 
-Stay close for the first half hour: Windows asks for admin rights, and GitHub wants you to sign in. Claude Code also asks before it runs commands. Pick a permission mode you're comfortable with, or it will sit waiting at the first question while you're asleep.
+Stay close for steps 1 to 4, about an hour: Windows asks for admin rights, GitHub wants you to sign in, and WSL asks for your password. The long waits come after that. Claude Code also asks before it runs commands. Pick a permission mode you're comfortable with, or it will sit waiting at the first question while you're asleep.
 
 ### Rules for the agent
 
-- Step 3 has two paths, A and B. Before you start, ask which one. For path A, also ask for the game's name, and whether to add BlockPit for the test in step 7.
 - Do the steps in order. Don't start one until the "Done when" of the one before is true. Exit code 0 is not enough.
 - Run Windows programs with `powershell.exe` from a folder under `/mnt/c`. Put long commands in `.ps1` files and send their output to log files.
-- Run anything over a few minutes in the background and read its log now and then. The builds continue where they stopped, so run the same command again after an interruption.
+- Run anything over a few minutes in the background and read its log now and then. Unreal's builds continue where they stopped, so run the same command again after an interruption.
 - Only one Unreal build can run at a time.
 - Stop a build if C: drops below 20 GB free.
-- If a step fails, read the first error in its log, look in "If something goes wrong", and say what you changed. Don't delete build folders to "start clean": that costs hours.
+- If a step fails, read the first error in its log, look in "If something goes wrong", and say what you changed. Don't delete build folders to "start clean", unless a command in this guide does it: that costs hours.
 - Ask before installing software, changing Windows settings, deleting anything you didn't make, or touching the PS5. Never start anything on the PS5 without asking.
 
 ## The steps
+
+| Step | What | Time here |
+|---|---|---|
+| 1 | Windows tools | 15 minutes |
+| 2 | Unreal's source | 20 minutes |
+| 3 | The PS5 toolkit | 5 minutes |
+| 4 | The PS5 libraries, in WSL | 10 minutes |
+| 5 | PS5 support in Unreal | 25 minutes |
+| 6 | The Unreal editor | 2 to 3 hours (estimate) |
+| 7 | BlockPit for the PS5 | 30 to 50 minutes |
 
 The folders below are used throughout. Keep them: short paths avoid trouble with Windows' path limit, and BlockPit's settings expect `C:\UE58PS5`.
 
@@ -44,7 +55,7 @@ The folders below are used throughout. Keep them: short paths avoid trouble with
 |---|---|
 | `C:\UE58` | Unreal's source and the built editor |
 | `C:\UE58PS5` | PS5 toolkit, and this repo |
-| `C:\MyGame` or `C:\BlockPit` | the game project, depending on your path in step 3 |
+| `C:\BlockPit` | the demo game |
 | `/opt/ue-ps5` in WSL | where the PS5 libraries are built |
 
 Commands are for PowerShell unless they say WSL. Open a new PowerShell after step 1 so it finds the new tools, and start each one with:
@@ -53,7 +64,7 @@ Commands are for PowerShell unless they say WSL. Open a new PowerShell after ste
 $env:Path = 'C:\Program Files\LLVM\bin;' + $env:Path
 ```
 
-### 1. Windows tools (about 15 minutes)
+### 1. Windows tools
 
 ```powershell
 winget install --id Git.Git --exact --source winget
@@ -64,11 +75,9 @@ winget install --id LLVM.LLVM --exact --source winget --version 20.1.8
 winget install --id Microsoft.VisualStudio.2022.BuildTools --exact --source winget --override "--quiet --wait --norestart --nocache --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.VC.14.44.17.14.x86.x64 --add Microsoft.VisualStudio.Component.VC.14.44.17.14.ATL --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --add Microsoft.Net.Component.4.6.2.TargetingPack --add Microsoft.Net.Component.4.8.SDK"
 ```
 
-If your page file has a fixed, small size, let Windows manage it. Unreal needs a lot of memory at once.
-
 **Done when** `git`, `python`, `cmake`, `ninja`, `clang` and `ld.lld` all answer to `--version`, and clang says 20.1.8.
 
-### 2. Unreal's source (about 20 minutes)
+### 2. Unreal's source
 
 It has to be exactly 5.8.0. Git opens a browser window to sign in to GitHub.
 
@@ -99,93 +108,23 @@ The list keeps a few Linux files on purpose. The PS5 support is made from them, 
 - `Engine\Source\Runtime\OodleDataCompression\Sdks\2.9.16\lib\Linux\liboo2corelinux64.a`
 - `Engine\Plugins\Compression\OodleNetwork\Sdks\2.9.16\lib\Linux\liboo2netlinux64.a`
 
-### 3. The Unreal editor (a few hours)
-
-This is the long one. The editor is compiled together with a game project, so you need one now. Pick **one** of these two paths:
-
-| Path | Good if | Steps to compile here |
-|---|---|---|
-| **A. Start your own game**, from an empty project | You already have a game in mind and would rather dive straight in than see a quick demo run first. Bold move, we like it. | about 3,860 |
-| **B. Clone BlockPit**, the demo game | You want the shorter build, or the test in step 7. (You don't *need* to play it! ;) | about 1,960 |
-
-**Why is the empty one bigger?** Nearly all the compiling is for the editor, not the game. The empty project keeps all of Unreal's default plugins switched on, and BlockPit only two.
-
-**Which one is proven?** A is how our editor was built: an empty project with the default plugins. B has the finished BlockPit in it. Its own code compiles for the editor, but nobody has done the whole build that way yet.
-
-**What gets built?** Three things, and it helps to keep them apart:
-
-| | What it is | Runs on | Built in |
-|---|---|---|---|
-| 1. **The Unreal editor** | The program itself. Huge: nearly all of the steps above. | Windows | Step 3 |
-| 2. **Your game's Windows piece** | A small part the editor loads, so it can open your game and convert it for the PS5. Every C++ game needs its own. | Windows | Step 3, together with the editor |
-| 3. **Your game for the PS5** | The real game, with the engine inside it | PS5 | Step 7, for BlockPit |
-
-#### Path A: start your own game
-
-This makes an empty project called `MyGame` from Unreal's blank template. That's a placeholder: change the name in the first line to your own, and everywhere else you see `MyGame`. Use only letters and numbers, and start with a letter. Renaming it later is a chore.
-
-```powershell
-$name = 'MyGame'
-Copy-Item C:\UE58\Templates\TP_Blank C:\$name -Recurse
-cd C:\$name
-Get-ChildItem -Recurse -File -Include *.cs,*.cpp,*.h,*.ini,*.uproject | ForEach-Object {
-  [IO.File]::WriteAllText($_.FullName, [IO.File]::ReadAllText($_.FullName).Replace('TP_Blank', $name)) }
-Get-ChildItem -Recurse | Sort-Object { $_.FullName.Length } -Descending | Where-Object Name -like '*TP_Blank*' |
-  Rename-Item -NewName { $_.Name.Replace('TP_Blank', $name) }
-```
-
-Then compile the editor with it:
-
-```powershell
-cd C:\UE58\Engine\Build\BatchFiles
-.\Build.bat ShaderCompileWorker Win64 Development -NoUBA -MaxParallelActions=6
-.\Build.bat MyGameEditor Win64 Development -Project=C:\MyGame\MyGame.uproject -NoUBA -MaxParallelActions=6
-```
-
-**Want the BlockPit test in step 7 too?** Then do path B's commands now as well. The editor is already built, so this should only add BlockPit's own Windows piece and take minutes. After step 6 it's about 1,960 steps, because installing PS5 support makes Unreal want to compile the editor again.
-
-Otherwise, skip path B and go on at "Both paths".
-
-#### Path B: clone BlockPit
-
-```powershell
-git clone -c core.autocrlf=false https://github.com/pibblesdev/BlockPit.git C:\BlockPit
-cd C:\UE58\Engine\Build\BatchFiles
-.\Build.bat ShaderCompileWorker Win64 Development -NoUBA -MaxParallelActions=6
-.\Build.bat BlockPitEditor Win64 Development -Project=C:\BlockPit\BlockPit.uproject -NoUBA -MaxParallelActions=6
-```
-
-#### Both paths
-
-`6` is the number of files compiled at a time. Six worked with 32 GB of memory; ten ran out.
-
-Your PC will be hot and busy for a while. Keep Windows from sleeping or restarting for updates.
-
-**Done when** both builds end with `Result: Succeeded`, and the editor opens your project:
-
-```powershell
-C:\UE58\Engine\Binaries\Win64\UnrealEditor.exe C:\MyGame\MyGame.uproject       # path A
-C:\UE58\Engine\Binaries\Win64\UnrealEditor.exe C:\BlockPit\BlockPit.uproject   # path B
-```
-
-The first start took 12 minutes here, because Unreal prepares its shaders. Close the editor before you go on.
-
-### 4. The PS5 toolkit (5 minutes)
+### 3. The PS5 toolkit
 
 ```powershell
 cd C:\UE58PS5
 curl.exe -fL -o adk.zip https://github.com/boykopovar/AnyDevKit/releases/download/v0.1.8/AnyDevKit-0.1.8-windows-x86_64.zip
-(Get-FileHash adk.zip).Hash   # 516A59DBDCC18B227D9C7AEFD6D341ED03C82611183C1681CF1958514EE42782
-Expand-Archive adk.zip sdk
-.\sdk\bin\adk.exe setup C:\UE58PS5\deps --target ps5 --cache C:\UE58PS5\dl
+if ((Get-FileHash adk.zip).Hash -eq '516A59DBDCC18B227D9C7AEFD6D341ED03C82611183C1681CF1958514EE42782') {
+  Expand-Archive adk.zip sdk -Force
+  .\sdk\bin\adk.exe setup C:\UE58PS5\deps --target ps5 --cache C:\UE58PS5\dl
+} else { Write-Error 'adk.zip is not the file we used. Stop here.' }
 ```
 
-**Done when** the hash matches and these exist.
+**Done when** there was no error and these exist:
 
 - `C:\UE58PS5\sdk\bin\adk.exe`
 - `C:\UE58PS5\deps\dependencies.json`
 
-### 5. The PS5 libraries, in WSL (10 minutes)
+### 4. The PS5 libraries, in WSL
 
 Unreal needs 16 libraries compiled for the PS5, such as fonts, images and networking. UnrealProspero has no ready-made ones yet. This needs clang 19 or newer. On Debian 13:
 
@@ -197,47 +136,70 @@ Ubuntu 24.04 has clang 18 by default. There, install `clang-19 lld-19 llvm-19` i
 
 Compilers write folder names into the libraries, and so into your game. That's why this happens in `/opt` and not in your home folder.
 
+First the toolkit, for Linux this time:
+
 ```bash
 sudo mkdir -p /opt/ue-ps5 && sudo chown "$USER" /opt/ue-ps5 && cd /opt/ue-ps5
 curl -fL -o sdk.tar.gz https://github.com/boykopovar/AnyDevKit/releases/download/v0.1.8/AnyDevKit-0.1.8-linux-x86_64.tar.gz
-echo "a13835331935e101c3808675fb4a89e5f4922fe9f1a1134073f011f13ffcc43e  sdk.tar.gz" | sha256sum -c
-mkdir sdk && tar xzf sdk.tar.gz -C sdk
+echo "a13835331935e101c3808675fb4a89e5f4922fe9f1a1134073f011f13ffcc43e  sdk.tar.gz" | sha256sum -c && mkdir -p sdk && tar xzf sdk.tar.gz -C sdk
 ./sdk/bin/adk setup deps --target ps5 --cache dl
 git clone --branch ps5-14.23 https://github.com/pibblesdev/UnrealProspero.git
-python3 -B UnrealProspero/tools/BuildPorts.py --engine /mnt/c/UE58 --sdk sdk --deps deps --work work --output ports --jobs 4
-python3 UnrealProspero/setup/add-ports.py ports /mnt/c/UE58PS5/UnrealProspero
+```
+
+Then the libraries. This one can't continue halfway. If it stops, run all of it again:
+
+```bash
+cd /opt/ue-ps5 && rm -rf work ports
+python3 -B UnrealProspero/tools/BuildPorts.py --engine /mnt/c/UE58 --sdk sdk --deps deps --work work --output ports --jobs 4 \
+  && python3 UnrealProspero/setup/add-ports.py ports /mnt/c/UE58PS5/UnrealProspero
 ```
 
 The last line copies them to the Windows side and adds them to git there. Without that, the installer skips them without a word.
 
 **Done when** it says `library files added`.
 
-### 6. PS5 support in Unreal (35 minutes)
+### 5. PS5 support in Unreal
 
-Close the editor first.
+This goes in before you compile the editor. It changes the settings for nearly every part of the editor, so doing it later means compiling the editor twice.
 
 ```powershell
 cd C:\UE58PS5
 python -B -u UnrealProspero\tools\Install.py --engine C:\UE58 --source --sdk C:\UE58PS5\sdk --deps C:\UE58PS5\deps --jobs 6
 ```
 
-Then rebuild the shader helper, which has to learn about the PS5, and build Unreal's packing tool:
+**Done when** it ends with `Installed UnrealProspero for Unreal Engine 5.8.0`.
+
+**If it fails while building `UnrealProsperoHostEditor`:** we don't expect that, so please [tell us](https://github.com/pibblesdev/BlockPit/issues). PS5 support is already in place by then. Do step 6, run this step again, and go on with step 7.
+
+### 6. The Unreal editor
+
+This is the long one. Unreal compiles its editor together with a game project, and we use BlockPit for that. (You don't *need* to play it! ;)
 
 ```powershell
+git clone -c core.autocrlf=false https://github.com/pibblesdev/BlockPit.git C:\BlockPit
 cd C:\UE58\Engine\Build\BatchFiles
 .\Build.bat ShaderCompileWorker Win64 Development -NoUBA -MaxParallelActions=6
 .\Build.bat UnrealPak Win64 Development -NoUBA -MaxParallelActions=6
+.\Build.bat BlockPitEditor Win64 Development -Project=C:\BlockPit\BlockPit.uproject -NoUBA -MaxParallelActions=6
 ```
 
-**Done when** the installer ends with `Installed UnrealProspero for Unreal Engine 5.8.0`, both builds say `Result: Succeeded`, and there is a `ShaderCompileWorker-*Prospero*.dll` in `C:\UE58\Engine\Binaries\Win64`.
+The first two are small helpers, together about 15 minutes: one prepares shaders, the other packs a game's files. The third is the editor, and Unreal counts its progress like `[12/1957]`. BlockPit keeps that number low by switching off nearly all of Unreal's plugins. With all the default ones it's about 3,900.
 
-**Untested tip:** doing steps 4 to 6 before step 3 might save you from ever compiling the editor twice. We did it in the order above, so that's the one we know works.
+`6` is the number of files compiled at a time. Six worked with 32 GB of memory; ten ran out.
 
-**That's the whole environment.** The PS5 version of the engine itself is compiled together with your first game.
+Your PC will be hot and busy for a while. Keep Windows from sleeping or restarting for updates.
 
-### 7. Optional: test it by building BlockPit (30 to 50 minutes)
+**Done when** all three builds end with `Result: Succeeded`, there is a `ShaderCompileWorker-*Prospero*.dll` in `C:\UE58\Engine\Binaries\Win64`, and the editor opens BlockPit:
 
-You need BlockPit from path B in step 3. If you don't have it yet, do those commands first. This late, that's a long build.
+```powershell
+C:\UE58\Engine\Binaries\Win64\UnrealEditor.exe C:\BlockPit\BlockPit.uproject
+```
+
+The first start took 12 minutes here, because Unreal prepares its shaders. Close the editor before you go on.
+
+### 7. BlockPit for the PS5
+
+Everything is installed now. This proves that it works, and compiles the PS5 version of the engine, which your own game needs too.
 
 ```powershell
 cd C:\UE58\Engine\Build\BatchFiles
@@ -255,19 +217,46 @@ The first line compiles the engine and the game, the second converts the scene a
 
 ## Your own game
 
-- Copy BlockPit's `Source/*.Target.cs`, `Config` and `Build/UnrealProspero` as a starting point. `adk.json` has a list that tells the packager which system library each function comes from.
-- If the packager says `ambiguous PS5 import: NAME`, add `"NAME,libkernel,libkernel"` to that list. If that's wrong, it says so. Then try `libScePosixForWebKit` in both places.
-- Choose your own title ID, and change it in `param.json` and the folder name.
-- Give the game its real icon before you install it the first time. The PS5's app switcher keeps showing the first one it saw.
-- Compiling for the PS5 never needs the editor again. But a new C++ project, or new C++ code you want to run inside the Windows editor, needs an editor build like in step 3. After step 6 that compiles nearly the whole editor again, once.
-- Build with `Development` instead of `Shipping` to get Unreal's log in the PS5's system log.
-- Keep the graphics simple at first: BlockPit runs without Lumen, Nanite, virtual shadow maps and ray tracing, and with shader model 5. We haven't tested those on the PS5.
+Start with a copy of BlockPit under your own name. It has the PS5 settings that Unreal's blank template doesn't, and packaging fails without them. Then replace BlockPit's game with yours, piece by piece.
+
+Change the first two lines. The name can only have letters and numbers, and starts with a letter. The ID is four letters and five digits, and has to be different for every game on your PS5.
+
+```powershell
+$name = 'MyGame'
+$id = 'PPSA99591'
+git clone -c core.autocrlf=false https://github.com/pibblesdev/BlockPit.git C:\$name
+cd C:\$name
+Remove-Item .git -Recurse -Force
+Get-ChildItem -Recurse -File -Include *.cs,*.cpp,*.h,*.ini,*.uproject,*.json | ForEach-Object {
+  [IO.File]::WriteAllText($_.FullName, [IO.File]::ReadAllText($_.FullName).Replace('BlockPit', $name).Replace('PPSA99590', $id)) }
+Get-ChildItem -Recurse | Sort-Object { $_.FullName.Length } -Descending | Where-Object Name -like '*BlockPit*' |
+  Rename-Item -NewName { $_.Name.Replace('BlockPit', $name) }
+```
+
+Then build its Windows piece, so the editor can open it. The editor itself is already compiled, so this should take minutes:
+
+```powershell
+cd C:\UE58\Engine\Build\BatchFiles
+.\Build.bat "${name}Editor" Win64 Development "-Project=C:\$name\$name.uproject" -NoUBA -MaxParallelActions=6
+```
+
+For the PS5, use step 7's commands with your game's name instead of `BlockPit`, and your ID as the folder name.
+
+Good to know:
+
+- **Plugins:** your copy has nearly all of them switched off. Switch on what you need in the `.uproject` file and build the Windows piece again. Unreal compiles only what's new.
+- **Graphics:** keep them simple at first. BlockPit runs without Lumen, Nanite, virtual shadow maps and ray tracing, and with shader model 5. We haven't tested those on the PS5.
+- **Icon:** give the game its real icon before you install it the first time. The PS5's app switcher keeps showing the first one it saw.
+- **Log:** build with `Development` instead of `Shipping` to get Unreal's log in the PS5's system log.
+- **`ambiguous PS5 import: NAME`:** the packager needs to know which system library a function comes from. Add `"NAME,libkernel,libkernel"` to the list in `Build/UnrealProspero/adk.json`. If that's wrong, it says so. Then try `libScePosixForWebKit` in both places.
+- **Sharing it:** replace BlockPit's music, fonts and pictures, or keep their credits. They're in [BlockPit's README](https://github.com/pibblesdev/BlockPit#credits-and-licences).
 
 ## If something goes wrong
 
 | What you see | What to do |
 |---|---|
 | Compiler errors about memory or the page file | Compile fewer files at a time, close programs, run the same command again |
+| `FileExistsError` in step 4 | Something is left from an earlier try. Run the whole second block again, including `rm -rf work ports` |
 | The editor or shader helper crashes at once (`0xc0000130`), often after a build was cut off | A file is damaged and the build didn't notice. Move the `.dll` or `.exe` from the message out of `Engine\Binaries\Win64` and build that target again |
 | Converting the scene fails because the shader helper doesn't know the PS5 | Build `ShaderCompileWorker` again, as in step 6 |
 | `UnrealPak` is missing | Build it, as in step 6 |
@@ -275,8 +264,10 @@ The first line compiles the engine and the game, the second converts the scene a
 | An error about missing iOS or Android files | Keep `-nocompile -nocompileuat` in the package command |
 | The game closes at once on the PS5 | Check the size of `eboot.bin`, and that kstuff supports your firmware |
 
+**Already built the editor before adding PS5 support?** That works too, and it's how we did it. Just expect Unreal to compile the editor once more, the next time you build a game's Windows piece. With BlockPit's short plugin list that's about 1,960 parts.
+
 ## How long it took here
 
-Intel i7-8850H (6 cores, 2018), 32 GB, 6 files at a time. The times are in [BlockPit's README](https://github.com/pibblesdev/BlockPit#how-long-it-takes).
+Intel i7-8850H (6 cores, 2018), 32 GB, 6 files at a time. The times we measured are in [BlockPit's README](https://github.com/pibblesdev/BlockPit#how-long-it-takes). They're from our order, and from an editor with all of Unreal's default plugins.
 
 Not affiliated with Sony Interactive Entertainment or Epic Games.
