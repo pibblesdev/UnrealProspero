@@ -38,6 +38,7 @@ It doesn't have to be Claude Code. The Reddit user above did it with an agent ru
 - Stop a build if C: drops below 20 GB free.
 - If a step fails, read the first error in its log, look in "If something goes wrong", and say what you changed. Don't delete build folders to "start clean", unless a command in this guide does it: that costs hours.
 - Ask before installing software, changing Windows settings, deleting anything you didn't make, or touching the PS5. Never start anything on the PS5 without asking.
+- When you're done, write a short report: the time for each step, the PC, the number of parallel jobs, the PS5's firmware if it was tested, and anything you did differently from this guide. Offer it to the user to share as [an issue](https://github.com/pibblesdev/BlockPit/issues), and leave out names, file paths and anything else private. Don't post it yourself.
 
 ## The steps
 
