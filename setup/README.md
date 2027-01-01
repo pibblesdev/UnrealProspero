@@ -27,6 +27,7 @@ Stay close for the first half hour: Windows asks for admin rights, and GitHub wa
 
 ### Rules for the agent
 
+- Step 3 has two paths, A and B. Ask which one before you start, and follow only that one.
 - Do the steps in order. Don't start one until the "Done when" of the one before is true. Exit code 0 is not enough.
 - Run Windows programs with `powershell.exe` from a folder under `/mnt/c`. Put long commands in `.ps1` files and send their output to log files.
 - Run anything over a few minutes in the background and read its log now and then. The builds continue where they stopped, so run the same command again after an interruption.
@@ -43,7 +44,7 @@ The folders below are used throughout. Keep them: short paths avoid trouble with
 |---|---|
 | `C:\UE58` | Unreal's source and the built editor |
 | `C:\UE58PS5` | PS5 toolkit, and this repo |
-| `C:\BlockPit` | the demo game |
+| `C:\MyGame` or `C:\BlockPit` | the game project, depending on your path in step 3 |
 | `/opt/ue-ps5` in WSL | where the PS5 libraries are built |
 
 Commands are for PowerShell unless they say WSL. Open a new PowerShell after step 1 so it finds the new tools, and start each one with:
@@ -100,11 +101,44 @@ The list keeps a few Linux files on purpose. The PS5 support is made from them, 
 
 ### 3. The Unreal editor (a few hours)
 
-This is the long one. The editor is compiled together with a game project, so start by downloading BlockPit, the demo game this setup was made for. (You don't *need* to play it! ;)
+This is the long one. The editor is compiled together with a game project, so you need one now. Pick **one** of these two paths:
+
+| Path | Good if | Steps to compile here |
+|---|---|---|
+| **A. An empty game** | You already have a game in mind and would rather dive straight in than see a quick demo run first. Bold move, we like it. | about 3,860 |
+| **B. Clone BlockPit**, the demo game | You want the shorter build, or the test in step 7. (You don't *need* to play it! ;) | about 1,960 |
+
+**Why is the empty one bigger?** Nearly all the compiling is for the editor, not the game. The empty game keeps all of Unreal's default plugins switched on, and BlockPit only two.
+
+**Which one is proven?** A is how our editor was built: an empty project with the default plugins. B has the finished BlockPit in it. Its own code compiles for the editor, but nobody has done the whole build that way yet.
 
 > **An Unreal C++ game is compiled twice:** once as a Windows piece the editor loads, and once as the real game for the PS5. The editor won't open or convert a C++ project without its Windows piece, even if you only ever play it on the PS5.
 
-Nearly all the compiling is for the editor itself. BlockPit uses only two of Unreal's plugins, which keeps it to about 1,960 steps. With all the default plugins it's about 3,860.
+#### Path A: an empty game
+
+Make `C:\MyGame` from Unreal's blank template:
+
+```powershell
+$name = 'MyGame'
+Copy-Item C:\UE58\Templates\TP_Blank C:\$name -Recurse
+cd C:\$name
+Get-ChildItem -Recurse -File -Include *.cs,*.cpp,*.h,*.ini,*.uproject | ForEach-Object {
+  [IO.File]::WriteAllText($_.FullName, [IO.File]::ReadAllText($_.FullName).Replace('TP_Blank', $name)) }
+Get-ChildItem -Recurse | Sort-Object { $_.FullName.Length } -Descending | Where-Object Name -like '*TP_Blank*' |
+  Rename-Item -NewName { $_.Name.Replace('TP_Blank', $name) }
+```
+
+Then compile the editor with it:
+
+```powershell
+cd C:\UE58\Engine\Build\BatchFiles
+.\Build.bat ShaderCompileWorker Win64 Development -NoUBA -MaxParallelActions=6
+.\Build.bat MyGameEditor Win64 Development -Project=C:\MyGame\MyGame.uproject -NoUBA -MaxParallelActions=6
+```
+
+Now skip path B and go on at "Both paths".
+
+#### Path B: clone BlockPit
 
 ```powershell
 git clone -c core.autocrlf=false https://github.com/pibblesdev/BlockPit.git C:\BlockPit
@@ -113,14 +147,17 @@ cd C:\UE58\Engine\Build\BatchFiles
 .\Build.bat BlockPitEditor Win64 Development -Project=C:\BlockPit\BlockPit.uproject -NoUBA -MaxParallelActions=6
 ```
 
+#### Both paths
+
 `6` is the number of files compiled at a time. Six worked with 32 GB of memory; ten ran out.
 
 Your PC will be hot and busy for a while. Keep Windows from sleeping or restarting for updates.
 
-**Done when** both end with `Result: Succeeded`, and the editor opens:
+**Done when** both builds end with `Result: Succeeded`, and the editor opens your project:
 
 ```powershell
-C:\UE58\Engine\Binaries\Win64\UnrealEditor.exe C:\BlockPit\BlockPit.uproject
+C:\UE58\Engine\Binaries\Win64\UnrealEditor.exe C:\MyGame\MyGame.uproject       # path A
+C:\UE58\Engine\Binaries\Win64\UnrealEditor.exe C:\BlockPit\BlockPit.uproject   # path B
 ```
 
 The first start took 12 minutes here, because Unreal prepares its shaders. Close the editor before you go on.
@@ -191,6 +228,8 @@ cd C:\UE58\Engine\Build\BatchFiles
 **That's the whole environment.** The PS5 version of the engine itself is compiled together with your first game.
 
 ### 7. Optional: test it by building BlockPit (30 to 50 minutes)
+
+This is for path B. If you took path A, first do path B's commands from step 3. That's another long editor build, about 1,960 steps.
 
 ```powershell
 cd C:\UE58\Engine\Build\BatchFiles
