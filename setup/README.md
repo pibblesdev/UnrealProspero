@@ -2,7 +2,7 @@
 
 This sets up everything you need to build Unreal games for a jailbroken PS5: the Unreal editor, PS5 support, and the tools to package a game. The last step is optional and tests it all by building [BlockPit](https://github.com/pibblesdev/BlockPit), a small finished game.
 
-It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is what worked on one laptop (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**), written down afterwards. Nobody has run the whole guide on a clean PC yet, so please open an issue if something is off.
+It's written so you can follow it yourself or hand it to [Claude Code](https://claude.com/claude-code) running in WSL. It is what worked on one laptop (Windows 11, Debian 13 in WSL) and one PS5 (firmware **14.23**), written down afterwards. Nobody has run the whole guide on a clean PC yet, so please [tell us](https://github.com/pibblesdev/BlockPit/issues) if something is off.
 
 PS5 support is [UnrealProspero](https://github.com/boykopovar/UnrealProspero) and [AnyDevKit](https://github.com/boykopovar/AnyDevKit), both by boykopovar. This branch, `ps5-14.23`, is UnrealProspero plus six small fixes that firmware 14.23 and release builds needed. Four of them are open pull requests there. No Sony SDK, firmware or keys are involved.
 
